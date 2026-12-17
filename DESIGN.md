@@ -28,6 +28,7 @@ Toutes les couleurs sont des variables CSS définies dans `web/src/style.css` (`
 | Fond des écrans principaux | Lin chaud | `#F3F0EB` | `--fond-relief` |
 | Graphes uniquement : report du mois d'avant (trésorerie cumulée) | Bleu | `#4C7BD9` | `--bleu` |
 | Graphes uniquement, hachures des prévisions | Bleu clair | `#EAF0FB` | `--bleu-clair` |
+| Couleurs de projet (pastille et liseré seulement) : safran, sarcelle, bleu, plus prune, olive et ardoise | Prune, Olive, Ardoise | `#7E3B8A`, `#4D7C0F`, `#475569` | `--projet-safran` … `--projet-ardoise` |
 
 Pas de dégradé. Pas de mode sombre pour l'instant : une seule identité claire.
 

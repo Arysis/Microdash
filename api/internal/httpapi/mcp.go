@@ -34,6 +34,7 @@ import (
 const instructionsMCP = `Microdash gère l'activité d'un micro-entrepreneur français : tâches, agenda (rendez-vous, échéances URSSAF et impôts) et finances.
 Les dates sont au format AAAA-MM-JJ, à l'heure de Paris ; chaque réponse donne « aujourdhui ». « Ce soir » ou « aujourd'hui » = la date du jour.
 Avant de modifier, terminer ou supprimer une tâche ou un rendez-vous, retrouve son id avec lister_taches ou agenda.
+Projets : lister_projets les donne du plus prioritaire au moins prioritaire, avec leurs fonctionnalités et leurs notes. Un projet se désigne par son nom.
 Pour savoir ce que Microdash sait faire (pages, réglages, Home Assistant, abonnement calendrier, notifications…), lis le guide avec lire_guide avant de répondre ou de proposer une nouvelle fonctionnalité.
 Mails : lire_veille donne le texte des mails de veille technologique, lire_mails_non_lus les autres mails non lus (expéditeur, sujet, début du texte). Après avoir donné ton résumé, marque comme lus, avec marquer_mails_lus, uniquement les mails que tu as résumés, par leur ref.`
 
@@ -157,13 +158,13 @@ func ecriture(titre string, destructif bool) *mcp.ToolAnnotations {
 type entreeVide struct{}
 
 type entreeListerTaches struct {
-	Projet string `json:"projet,omitempty" jsonschema:"filtre facultatif : educari, saas, microdash ou perso"`
+	Projet string `json:"projet,omitempty" jsonschema:"filtre facultatif : nom d'un projet (lister_projets)"`
 }
 
 type entreeTache struct {
 	Titre    string `json:"titre" jsonschema:"la tâche, 200 caractères au plus (ex. : Relancer Paul)"`
 	Notes    string `json:"notes,omitempty" jsonschema:"détails facultatifs"`
-	Projet   string `json:"projet,omitempty" jsonschema:"facultatif : educari, saas, microdash ou perso"`
+	Projet   string `json:"projet,omitempty" jsonschema:"facultatif : nom d'un projet (lister_projets)"`
 	Duree    int    `json:"duree_minutes,omitempty" jsonschema:"durée estimée en minutes, facultative"`
 	Quand    string `json:"quand,omitempty" jsonschema:"dates (un soir précis ou du debut au fin ; pour ce soir : dates sans debut), semaine (la semaine qui contient debut, sinon la semaine en cours) ou plus_tard (sans date). Par défaut : semaine"`
 	Debut    string `json:"debut,omitempty" jsonschema:"AAAA-MM-JJ : premier soir où la faire ; vide = aujourd'hui"`
@@ -175,7 +176,7 @@ type entreeModifierTache struct {
 	ID       int64   `json:"id" jsonschema:"id de la tâche (lister_taches)"`
 	Titre    *string `json:"titre,omitempty" jsonschema:"nouveau titre"`
 	Notes    *string `json:"notes,omitempty" jsonschema:"nouvelles notes (vide pour effacer)"`
-	Projet   *string `json:"projet,omitempty" jsonschema:"educari, saas, microdash, perso, ou vide pour aucun"`
+	Projet   *string `json:"projet,omitempty" jsonschema:"nom d'un projet (lister_projets), ou vide pour aucun"`
 	Duree    *int    `json:"duree_minutes,omitempty" jsonschema:"durée en minutes (0 pour effacer)"`
 	Quand    *string `json:"quand,omitempty" jsonschema:"dates, semaine ou plus_tard ; avec debut et fin comme pour ajouter_tache"`
 	Debut    *string `json:"debut,omitempty" jsonschema:"AAAA-MM-JJ"`
@@ -217,6 +218,31 @@ type entreeBilan struct {
 	Semaines int `json:"semaines,omitempty" jsonschema:"nombre de semaines, de la semaine en cours aux plus anciennes (par défaut 4, au plus 52)"`
 }
 
+type entreeProjet struct {
+	Nom         string `json:"nom" jsonschema:"nom du projet, 60 caractères au plus"`
+	Description string `json:"description,omitempty" jsonschema:"une phrase facultative"`
+	Couleur     string `json:"couleur,omitempty" jsonschema:"safran, sarcelle, bleu, prune, olive ou ardoise (par défaut safran)"`
+}
+
+type entreeOrdonnerProjets struct {
+	Noms []string `json:"noms" jsonschema:"noms des projets du plus prioritaire au moins prioritaire ; ceux qui manquent passent après, dans leur ordre d'avant"`
+}
+
+type entreeFonctionnalite struct {
+	Projet string `json:"projet" jsonschema:"nom du projet"`
+	Titre  string `json:"titre" jsonschema:"la fonctionnalité ou la chose à faire, 200 caractères au plus"`
+	Notes  string `json:"notes,omitempty" jsonschema:"détails facultatifs"`
+	Statut string `json:"statut,omitempty" jsonschema:"idee, a_faire, en_cours ou fait (par défaut a_faire)"`
+}
+
+type entreeModifierFonctionnalite struct {
+	ID       int64   `json:"id" jsonschema:"id de la fonctionnalité (lister_projets)"`
+	Titre    *string `json:"titre,omitempty" jsonschema:"nouveau titre"`
+	Notes    *string `json:"notes,omitempty" jsonschema:"nouvelles notes (vide pour effacer)"`
+	Statut   *string `json:"statut,omitempty" jsonschema:"idee, a_faire, en_cours ou fait"`
+	Position *int    `json:"position,omitempty" jsonschema:"nouvelle place dans la liste du projet, 1 = en haut"`
+}
+
 type entreeFinances struct {
 	Annee int `json:"annee,omitempty" jsonschema:"année civile ; par défaut l'année en cours"`
 }
@@ -244,6 +270,10 @@ func (s *Server) serveurMCP() *mcp.Server {
 	outil(s, srv, &mcp.Tool{Name: "lister_taches", Annotations: lecture("Lister les tâches"),
 		Description: "Les tâches à faire (et celles cochées aujourd'hui), avec leur id, leur période (debut, fin) et leur projet."},
 		func(ctx context.Context, uid int64, in entreeListerTaches) (any, error) {
+			var err error
+			if in.Projet, err = s.codeProjetMCP(ctx, uid, in.Projet); err != nil {
+				return nil, err
+			}
 			var ts []tacheJSON
 			if err := s.appeler(ctx, uid, s.listTaches, appel{methode: http.MethodGet}, &ts); err != nil {
 				return nil, err
@@ -260,10 +290,14 @@ func (s *Server) serveurMCP() *mcp.Server {
 	outil(s, srv, &mcp.Tool{Name: "ajouter_tache", Annotations: ecriture("Ajouter une tâche", false),
 		Description: "Ajoute une tâche dans Microdash. Pour « ce soir » : quand=dates sans debut. Pour un jour précis : quand=dates et debut=ce jour. Pour cette semaine : quand=semaine. Sans date : quand=plus_tard."},
 		func(ctx context.Context, uid int64, in entreeTache) (any, error) {
+			var err error
+			if in.Projet, err = s.codeProjetMCP(ctx, uid, in.Projet); err != nil {
+				return nil, err
+			}
 			t := tacheJSON{Tache: store.Tache{Titre: in.Titre, Notes: in.Notes, Projet: in.Projet, Duree: in.Duree,
 				Quand: in.Quand, Debut: in.Debut, Fin: in.Fin, Echeance: in.Echeance}}
 			var res tacheJSON
-			err := s.appeler(ctx, uid, s.createTache, appel{methode: http.MethodPost, corps: t}, &res)
+			err = s.appeler(ctx, uid, s.createTache, appel{methode: http.MethodPost, corps: t}, &res)
 			return res, err
 		})
 
@@ -276,7 +310,11 @@ func (s *Server) serveurMCP() *mcp.Server {
 			}
 			remplacer(&t.Titre, in.Titre)
 			remplacer(&t.Notes, in.Notes)
-			remplacer(&t.Projet, in.Projet)
+			if in.Projet != nil {
+				if t.Projet, err = s.codeProjetMCP(ctx, uid, *in.Projet); err != nil {
+					return nil, err
+				}
+			}
 			remplacer(&t.Duree, in.Duree)
 			remplacer(&t.Echeance, in.Echeance)
 			if in.Quand != nil || in.Debut != nil || in.Fin != nil {
@@ -385,6 +423,7 @@ func (s *Server) serveurMCP() *mcp.Server {
 			return map[string]any{"marques_lus": len(in.Refs)}, nil
 		})
 
+	s.outilsProjets(srv)
 	return srv
 }
 

@@ -3,7 +3,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api.js'
-import { projets, lireDuree } from '../taches.js'
+import { projetsActifs, chargerProjets, lireDuree } from '../taches.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,6 +19,7 @@ const quands = [
 const premier = (v) => (Array.isArray(v) ? v[0] : v) || ''
 
 onMounted(() => {
+  chargerProjets().catch(() => {})
   const titre = premier(route.query.title).trim()
   let texte = premier(route.query.text).trim()
   let lien = premier(route.query.url).trim()
@@ -65,7 +66,7 @@ async function enregistrer() {
     <label>Projet
       <select v-model="tache.projet">
         <option value="">Aucun</option>
-        <option v-for="p in projets" :key="p.code" :value="p.code">{{ p.nom }}</option>
+        <option v-for="p in projetsActifs" :key="p.code" :value="p.code">{{ p.nom }}</option>
       </select>
     </label>
     <label>Notes <textarea v-model="tache.notes" rows="3" maxlength="4000" /></label>

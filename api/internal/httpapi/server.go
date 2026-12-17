@@ -143,6 +143,7 @@ func (s *Server) Routes() http.Handler {
 			r.Post("/taches", s.createTache)
 			r.Put("/taches/{id}", s.updateTache)
 			r.Delete("/taches/{id}", s.deleteTache)
+			s.routesProjets(r)
 			r.Get("/calendrier", s.getCalendrier)
 			r.Get("/calendrier/flux", s.getFlux)
 			r.Post("/calendrier/flux", s.changerFlux)

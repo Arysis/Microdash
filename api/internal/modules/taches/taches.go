@@ -19,19 +19,12 @@ const (
 	lien       = "/taches"
 )
 
-// Projets : nom affiché de chaque projet de tâches.
-var Projets = map[string]string{
-	"educari":   "Educari",
-	"saas":      "SaaS",
-	"microdash": "Microdash",
-	"perso":     "Perso",
-}
-
 // Donnees est ce que le module lit et écrit en base.
 type Donnees interface {
 	TachesDues(ctx context.Context, userID int64, jour time.Time) ([]store.Tache, error)
 	TachesDatees(ctx context.Context, userID int64, du, au time.Time) ([]store.Tache, error)
 	FinirTache(ctx context.Context, userID, id int64, jour time.Time) error
+	NomsProjets(ctx context.Context, userID int64) (map[string]string, error)
 }
 
 type Module struct {
@@ -99,6 +92,13 @@ func (m Module) ATraiter(ctx context.Context, uid int64, aujourdhui time.Time) (
 		return nil, err
 	}
 	res := []modules.Element{}
+	if len(ts) == 0 {
+		return res, nil
+	}
+	noms, err := m.Donnees.NomsProjets(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
 	jour := aujourdhui.Format(formatDate)
 	for _, t := range ts {
 		if EnCours(t, jour) {
@@ -106,7 +106,7 @@ func (m Module) ATraiter(ctx context.Context, uid int64, aujourdhui time.Time) (
 		}
 		el := modules.Element{
 			Source: codeSource, Ref: strconv.FormatInt(t.ID, 10), Titre: t.Titre, Date: t.Echeance, Limite: true,
-			Detail: detail(t), Importance: 1, Lien: lien, Finir: true,
+			Detail: detail(t, noms), Importance: 1, Lien: lien, Finir: true,
 		}
 		if t.Echeance < jour {
 			el.Importance = 2
@@ -117,8 +117,8 @@ func (m Module) ATraiter(ctx context.Context, uid int64, aujourdhui time.Time) (
 }
 
 // detail résume le projet et la durée : « Educari · 15 min ».
-func detail(t store.Tache) string {
-	d := Projets[t.Projet]
+func detail(t store.Tache, noms map[string]string) string {
+	d := noms[t.Projet]
 	if t.Duree > 0 {
 		if d != "" {
 			d += " · "
