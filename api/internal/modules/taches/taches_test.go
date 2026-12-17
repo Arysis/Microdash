@@ -25,6 +25,10 @@ func (f *fausses) FinirTache(_ context.Context, _ int64, id int64, _ time.Time) 
 	return nil
 }
 
+func (f *fausses) NomsProjets(context.Context, int64) (map[string]string, error) {
+	return map[string]string{"educari": "Educari"}, nil
+}
+
 func TestATraiter(t *testing.T) {
 	f := &fausses{taches: []store.Tache{
 		{ID: 1, Titre: "Relancer Paul", Projet: "educari", Duree: 15, Quand: "semaine", Echeance: "2026-10-25"},

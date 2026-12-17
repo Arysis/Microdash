@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watchEffect } from 'vue'
 import { api } from '../api.js'
 import { dateCourte, dateLongue } from '../echeances.js'
 import { moduleActif } from '../session.js'
-import { duree, enCours as prevueLe, nomProjet } from '../taches.js'
+import { duree, enCours as prevueLe, nomProjet, chargerProjets } from '../taches.js'
 import { useRature, sortie } from '../rature.js'
 import BandeauAnnuler from '../components/BandeauAnnuler.vue'
 
@@ -46,7 +46,10 @@ async function charger() {
     erreur.value = e.message
   }
 }
-onMounted(charger)
+onMounted(() => {
+  charger()
+  if (moduleActif('taches')) chargerProjets().catch(() => {})
+})
 
 const elements = computed(() => donnees.value?.elements || [])
 const sources = computed(() => donnees.value?.sources || [])

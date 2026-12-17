@@ -1,15 +1,17 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from '../api.js'
 import { demanderConfirmation } from '../confirmation.js'
 import { dateCourte } from '../echeances.js'
 import { useRature, sortie } from '../rature.js'
 import BandeauAnnuler from '../components/BandeauAnnuler.vue'
-import { projets, nomProjet, listes, duree, lireDuree, aujourdhuiLocal, lundi, semaines, enCours as prevueLe, periode, intervalle, nomRythme, rythmes } from '../taches.js'
+import { projetsActifs, chargerProjets, nomProjet, listes, duree, lireDuree, aujourdhuiLocal, lundi, semaines, enCours as prevueLe, periode, intervalle, nomRythme, rythmes } from '../taches.js'
 
 const taches = ref(null)
 const erreur = ref('')
-const filtre = ref('')
+// Filtre par projet ; « Modifier dans Tâches » d'une page projet l'ouvre déjà choisi.
+const filtre = ref(typeof useRoute().query.projet === 'string' ? useRoute().query.projet : '')
 const jour = aujourdhuiLocal()
 const nouvelle = reactive({ texte: '', quand: 'semaine', debut: jour, fin: jour, semaine: lundi(jour), repeter: '' })
 const ajout = ref(false)
@@ -21,7 +23,7 @@ const enCours = ref(false)
 
 async function charger() {
   try {
-    ;[taches.value, recurrentes.value] = await Promise.all([api.get('/taches'), api.get('/taches/recurrentes')])
+    ;[taches.value, recurrentes.value] = await Promise.all([api.get('/taches'), api.get('/taches/recurrentes'), chargerProjets()])
   } catch (e) {
     erreur.value = e.message
   }
@@ -195,9 +197,9 @@ async function supprimer(t) {
   <div class="bandeau">
     <h1>Tâches</h1>
     <p>{{ resume }}</p>
-    <div class="bascule filtres" role="group" aria-label="Projet">
+    <div v-if="projetsActifs.length" class="bascule filtres" role="group" aria-label="Projet">
       <button :class="{ actif: !filtre }" :aria-pressed="!filtre" @click="filtre = ''">Tout</button>
-      <button v-for="p in projets" :key="p.code" :class="{ actif: filtre === p.code }" :aria-pressed="filtre === p.code" @click="filtre = p.code">{{ p.nom }}</button>
+      <button v-for="p in projetsActifs" :key="p.code" :class="{ actif: filtre === p.code }" :aria-pressed="filtre === p.code" @click="filtre = p.code">{{ p.nom }}</button>
     </div>
   </div>
 
@@ -253,7 +255,8 @@ async function supprimer(t) {
                 <label>Projet
                   <select v-model="brouillon.projet">
                     <option value="">Aucun</option>
-                    <option v-for="p in projets" :key="p.code" :value="p.code">{{ p.nom }}</option>
+                    <option v-for="p in projetsActifs" :key="p.code" :value="p.code">{{ p.nom }}</option>
+                    <option v-if="brouillon.projet && !projetsActifs.some((p) => p.code === brouillon.projet)" :value="brouillon.projet">{{ nomProjet(brouillon.projet) || 'Projet supprimé' }}</option>
                   </select>
                 </label>
                 <label>Liste

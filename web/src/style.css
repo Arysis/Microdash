@@ -14,6 +14,13 @@
   /* Graphes uniquement : ce qui reste du mois d'avant, dans la vue cumulée de la trésorerie. */
   --bleu: #4c7bd9;
   --bleu-clair: #eaf0fb;
+  /* Couleurs des projets (pastille et liseré), au choix dans la section Projets. */
+  --projet-safran: var(--safran);
+  --projet-sarcelle: var(--sarcelle);
+  --projet-bleu: var(--bleu);
+  --projet-prune: #7e3b8a;
+  --projet-olive: #4d7c0f;
+  --projet-ardoise: #475569;
   /* Encre transparente, pour le voile et l'ombre de la fenêtre de confirmation. */
   --voile: rgba(28, 25, 23, 0.4);
   --ombre: 0 8px 32px rgba(28, 25, 23, 0.18);

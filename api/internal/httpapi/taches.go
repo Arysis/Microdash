@@ -24,13 +24,17 @@ type tacheJSON struct {
 
 func versTacheJSON(t store.Tache) tacheJSON { return tacheJSON{Tache: t, Faite: t.FaiteLe != ""} }
 
-func (s *Server) validerTache(w http.ResponseWriter, in *tacheJSON) bool {
+func (s *Server) validerTache(w http.ResponseWriter, r *http.Request, in *tacheJSON) bool {
 	in.Titre = strings.TrimSpace(in.Titre)
 	in.Notes = strings.TrimSpace(in.Notes)
 	if in.Quand == "" {
 		in.Quand = taches.Semaine
 	}
-	_, projetConnu := taches.Projets[in.Projet]
+	projetConnu, err := s.projetConnu(r.Context(), userID(r.Context()), in.Projet)
+	if err != nil {
+		erreurInterne(w, r, err)
+		return false
+	}
 	switch {
 	case in.Titre == "":
 		erreur(w, http.StatusBadRequest, "écris la tâche (ex. : Relancer Paul)")
@@ -38,12 +42,11 @@ func (s *Server) validerTache(w http.ResponseWriter, in *tacheJSON) bool {
 		erreur(w, http.StatusBadRequest, "tâche trop longue : 200 caractères au plus, le reste va dans les notes")
 	case utf8.RuneCountInString(in.Notes) > 4000:
 		erreur(w, http.StatusBadRequest, "notes trop longues : 4 000 caractères au plus")
-	case in.Projet != "" && !projetConnu:
-		erreur(w, http.StatusBadRequest, "projet inconnu : educari, saas, microdash ou perso")
+	case !projetConnu:
+		erreur(w, http.StatusBadRequest, "projet inconnu : crée-le d'abord dans Tâches › Projets")
 	case in.Duree < 0 || in.Duree > 1440:
 		erreur(w, http.StatusBadRequest, "durée entre 1 minute et 24 heures")
 	default:
-		var err error
 		if in.Debut, in.Fin, err = taches.Periode(in.Quand, in.Debut, in.Fin, s.aujourdhui()); err != nil {
 			erreur(w, http.StatusBadRequest, err.Error())
 			return false
@@ -75,7 +78,7 @@ func (s *Server) listTaches(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) createTache(w http.ResponseWriter, r *http.Request) {
 	var in tacheJSON
-	if !lireJSON(w, r, &in) || !s.validerTache(w, &in) {
+	if !lireJSON(w, r, &in) || !s.validerTache(w, r, &in) {
 		return
 	}
 	in.Source, in.SourceRef = "", ""
@@ -99,7 +102,7 @@ func (s *Server) updateTache(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in tacheJSON
-	if !lireJSON(w, r, &in) || !s.validerTache(w, &in) {
+	if !lireJSON(w, r, &in) || !s.validerTache(w, r, &in) {
 		return
 	}
 	ctx, uid := r.Context(), userID(r.Context())
@@ -245,7 +248,11 @@ func (s *Server) createTacheRecurrente(w http.ResponseWriter, r *http.Request) {
 	if in.Depuis == "" {
 		in.Depuis = s.aujourdhui().Format(formatDate)
 	}
-	_, projetConnu := taches.Projets[in.Projet]
+	projetConnu, err := s.projetConnu(r.Context(), userID(r.Context()), in.Projet)
+	if err != nil {
+		erreurInterne(w, r, err)
+		return
+	}
 	_, rythmeConnu := taches.Rythmes[in.Rythme]
 	_, errDepuis := time.Parse(formatDate, in.Depuis)
 	switch {
@@ -255,8 +262,8 @@ func (s *Server) createTacheRecurrente(w http.ResponseWriter, r *http.Request) {
 		erreur(w, http.StatusBadRequest, "tâche trop longue : 200 caractères au plus, le reste va dans les notes")
 	case utf8.RuneCountInString(in.Notes) > 4000:
 		erreur(w, http.StatusBadRequest, "notes trop longues : 4 000 caractères au plus")
-	case in.Projet != "" && !projetConnu:
-		erreur(w, http.StatusBadRequest, "projet inconnu : educari, saas, microdash ou perso")
+	case !projetConnu:
+		erreur(w, http.StatusBadRequest, "projet inconnu : crée-le d'abord dans Tâches › Projets")
 	case in.Duree < 0 || in.Duree > 1440:
 		erreur(w, http.StatusBadRequest, "durée entre 1 minute et 24 heures")
 	case !rythmeConnu:

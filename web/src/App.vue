@@ -14,7 +14,7 @@ const relief = computed(() => Boolean(route.meta.relief))
 const large = computed(() => Boolean(route.meta.large))
 const annee = new Date().getFullYear()
 const icone = { size: 24, 'stroke-width': 1.75, 'aria-hidden': 'true' }
-// Onglet allumé pour les pages d'un groupe (Finances : trois pages, Plus : compte et réglages).
+// Onglet allumé pour les pages d'un groupe (Finances : quatre pages, Tâches : tâches et projets, Plus : compte et réglages).
 const groupe = computed(() => route.meta.groupe)
 </script>
 
@@ -28,13 +28,17 @@ const groupe = computed(() => route.meta.groupe)
         <RouterLink to="/tresorerie">Trésorerie</RouterLink>
         <RouterLink to="/echeances">Échéances</RouterLink>
       </nav>
+      <nav v-else-if="groupe === 'taches'" class="sous-onglets" aria-label="Tâches et projets">
+        <RouterLink to="/taches">Tâches</RouterLink>
+        <RouterLink to="/projets" :class="{ 'router-link-active': route.path.startsWith('/projets') }">Projets</RouterLink>
+      </nav>
     </header>
     <main :class="['contenu-app', { large }]">
       <RouterView />
     </main>
     <nav v-if="session.user?.profil_complet" class="onglets" aria-label="Navigation principale">
       <RouterLink to="/ce-soir"><Moon v-bind="icone" />Ce soir</RouterLink>
-      <RouterLink v-if="moduleActif('taches')" to="/taches"><ListChecks v-bind="icone" />Tâches</RouterLink>
+      <RouterLink v-if="moduleActif('taches')" to="/taches" :class="{ 'router-link-active': groupe === 'taches' }"><ListChecks v-bind="icone" />Tâches</RouterLink>
       <RouterLink v-if="moduleActif('agenda')" to="/agenda"><Calendar v-bind="icone" />Agenda</RouterLink>
       <RouterLink v-if="moduleActif('finances')" to="/tableau-de-bord" :class="{ 'router-link-active': groupe === 'finances' }"><Wallet v-bind="icone" />Finances</RouterLink>
       <RouterLink to="/plus" :class="{ 'router-link-active': groupe === 'plus' }"><Ellipsis v-bind="icone" />Plus</RouterLink>

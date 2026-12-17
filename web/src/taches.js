@@ -1,11 +1,49 @@
 // Aides du module Tâches : projets, listes, périodes et durées.
-export const projets = [
-  { code: 'educari', nom: 'Educari' },
-  { code: 'saas', nom: 'SaaS' },
-  { code: 'microdash', nom: 'Microdash' },
-  { code: 'perso', nom: 'Perso' },
+import { computed, ref } from 'vue'
+import { api } from './api.js'
+
+// Projets du compte, du plus prioritaire au moins prioritaire (section Projets).
+export const projets = ref([])
+// Ceux qu'on propose pour ranger une tâche : pas les projets terminés.
+export const projetsActifs = computed(() => projets.value.filter((p) => p.statut !== 'termine'))
+export async function chargerProjets() {
+  projets.value = await api.get('/projets')
+  return projets.value
+}
+export const nomProjet = (code) => projets.value.find((p) => p.code === code)?.nom || ''
+
+// Couleurs d'un projet : des variables de style.css (DESIGN.md).
+export const couleurs = [
+  { code: 'safran', nom: 'Safran' },
+  { code: 'sarcelle', nom: 'Sarcelle' },
+  { code: 'bleu', nom: 'Bleu' },
+  { code: 'prune', nom: 'Prune' },
+  { code: 'olive', nom: 'Olive' },
+  { code: 'ardoise', nom: 'Ardoise' },
 ]
-export const nomProjet = (code) => projets.find((p) => p.code === code)?.nom || ''
+export const couleurProjet = (code) => `var(--projet-${projets.value.find((p) => p.code === code)?.couleur || 'ardoise'})`
+
+export const statutsProjet = [
+  { code: 'en_cours', nom: 'En cours' },
+  { code: 'pause', nom: 'En pause' },
+  { code: 'termine', nom: 'Terminé' },
+]
+export const statutsFonctionnalite = [
+  { code: 'idee', nom: 'Idée' },
+  { code: 'a_faire', nom: 'À faire' },
+  { code: 'en_cours', nom: 'En cours' },
+  { code: 'fait', nom: 'Fait' },
+]
+
+// Déplace l'élément d'indice i de n places (-1 : vers le haut) ; renvoie une nouvelle liste.
+export function deplacer(liste, i, n) {
+  const j = i + n
+  if (j < 0 || j >= liste.length) return liste
+  const res = [...liste]
+  const [x] = res.splice(i, 1)
+  res.splice(j, 0, x)
+  return res
+}
 
 // Une tâche est à faire chaque soir de sa période : deux dates, ou une semaine (lundi-dimanche).
 export const listes = [

@@ -103,8 +103,9 @@ func TestOutilsMCP(t *testing.T) {
 		}
 	}
 	slices.Sort(noms)
-	attendus := []string{"agenda", "ajouter_rendez_vous", "ajouter_tache", "bilan_taches", "ce_soir", "lire_guide", "lire_mails_non_lus", "lire_veille", "lister_taches", "marquer_echeance",
-		"marquer_mails_lus", "modifier_tache", "resume_finances", "supprimer_rendez_vous", "supprimer_tache", "terminer_tache"}
+	attendus := []string{"agenda", "ajouter_fonctionnalite", "ajouter_projet", "ajouter_rendez_vous", "ajouter_tache", "bilan_taches", "ce_soir", "lire_guide", "lire_mails_non_lus", "lire_veille",
+		"lister_projets", "lister_taches", "marquer_echeance", "marquer_mails_lus", "modifier_fonctionnalite", "modifier_tache", "ordonner_projets", "resume_finances",
+		"supprimer_rendez_vous", "supprimer_tache", "terminer_tache"}
 	if !slices.Equal(noms, attendus) {
 		t.Fatalf("outils : %v", noms)
 	}
@@ -118,5 +119,20 @@ func TestOutilsMCP(t *testing.T) {
 	r, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: "ce_soir", Arguments: map[string]any{}})
 	if err != nil || !r.IsError {
 		t.Fatalf("appel sans compte : %v %+v", err, r)
+	}
+}
+
+func TestCodeProjet(t *testing.T) {
+	cas := map[string]string{
+		"Educari":        "educari",
+		"Site d'Éducari": "site-d-educari",
+		"  SaaS #2 ":     "saas-2",
+		"!!!":            "projet",
+		"Œuvre à tiroirs très longue, vraiment trop longue": "oeuvre-a-tiroirs-tres-longue-vraim",
+	}
+	for nom, attendu := range cas {
+		if c := codeProjet(nom); c != attendu {
+			t.Errorf("codeProjet(%q) = %q, attendu %q", nom, c, attendu)
+		}
 	}
 }

@@ -86,10 +86,14 @@ func (s *Store) CreateTache(ctx context.Context, userID int64, t Tache) (*Tache,
 
 // UpdateTache change une tâche. faiteLe vide : la tâche est à faire.
 func (s *Store) UpdateTache(ctx context.Context, userID int64, t Tache) (*Tache, error) {
-	return scanTache(s.db.QueryRow(ctx, `UPDATE taches SET titre = $3, notes = $4, projet = $5, duree_minutes = NULLIF($6, 0),
+	res, err := scanTache(s.db.QueryRow(ctx, `UPDATE taches SET titre = $3, notes = $4, projet = $5, duree_minutes = NULLIF($6, 0),
 		quand = $7, debut = NULLIF($8, '')::date, fin = NULLIF($9, '')::date, echeance = NULLIF($10, '')::date, faite_le = NULLIF($11, '')::date
 		WHERE id = $1 AND user_id = $2 RETURNING `+colonnesTache,
 		t.ID, userID, t.Titre, t.Notes, t.Projet, t.Duree, t.Quand, t.Debut, t.Fin, t.Echeance, t.FaiteLe))
+	if err == nil && res.FaiteLe != "" {
+		err = s.finirFonctionnalites(ctx, userID, res.ID)
+	}
+	return res, err
 }
 
 // FinirTache coche une tâche à la date donnée, si elle n'est pas déjà faite.
@@ -101,7 +105,7 @@ func (s *Store) FinirTache(ctx context.Context, userID, id int64, jour time.Time
 	if tag.RowsAffected() == 0 {
 		return ErrNotFound
 	}
-	return nil
+	return s.finirFonctionnalites(ctx, userID, id)
 }
 
 func (s *Store) DeleteTache(ctx context.Context, userID, id int64) error {

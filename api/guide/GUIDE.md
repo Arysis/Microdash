@@ -13,7 +13,7 @@ Ta page d'accueil : ce qui t'attend ce soir, toutes sources confondues.
 
 ## Tâches
 
-Tes tâches par projet : Educari, SaaS, Microdash, perso.
+Tes tâches, rangées par projet (voir **Projets** juste en dessous).
 
 - **Par dates** (du … au …) : la tâche est à faire chaque soir de sa période. Elle s'affiche ces jours-là dans l'agenda et dans « Ta soirée ».
 - **Par semaine** (du lundi au dimanche) ou **Plus tard** (sans date).
@@ -23,6 +23,22 @@ Tes tâches par projet : Educari, SaaS, Microdash, perso.
 - **Historique** (en bas de la page Tâches) : un bilan par semaine, du lundi au dimanche, fait tout seul. Pour chaque semaine : les tâches faites, celles pas faites à temps (avec la date si tu les as faites plus tard), le temps passé et la répartition par projet. La semaine en cours est en haut ; « Semaines d'avant » remonte plus loin.
 - **Capture rapide** : depuis une autre app (navigateur, Gmail, YouTube…), bouton Partager › **Microdash** : le lien, le titre ou le texte partagé devient une tâche, à ranger pour ce soir, cette semaine ou plus tard. Marche avec l'app installée sur Android (et Chrome sur ordinateur). Après la mise à jour, Microdash peut mettre jusqu'à un jour à apparaître dans le menu Partager ; sinon, désinstalle et réinstalle l'app.
 - **Capture sur iPhone** : iOS ne propose pas les apps web dans Partager. Crée un raccourci (app Raccourcis) : « Recevoir les URL et le texte depuis la feuille de partage », puis « Encoder l'URL » sur l'entrée, puis « Ouvrir les URL » avec `https://ton-site/partager?text=` suivi du texte encodé. Il apparaît ensuite dans Partager.
+
+## Projets
+
+Tes projets, classés par priorité, avec leurs fonctionnalités, leurs tâches et un bloc-notes. Onglet Tâches › **Projets**, ou Plus › Projets.
+
+- **Créer un projet** : écris son nom en haut de la page Projets, puis « Créer ». Il arrive en dernier.
+- **Classer par priorité** : « Réordonner », puis les flèches ↑ ↓. Sur ordinateur, tu peux aussi glisser les projets. Le n°1 est en haut.
+- **La liste** : pour chaque projet, le nombre de tâches à faire, les fonctionnalités restantes et la prochaine tâche datée.
+- **Statut** : En cours, En pause ou Terminé (bouton « Modifier » du projet). Les projets en pause et terminés vont dans une liste repliée. Un projet terminé n'est plus proposé pour ranger une tâche.
+- **Modifier** : nom, description, couleur (6 au choix) et liens (site, dépôt GitHub, Stripe…), cliquables en haut du projet.
+- **Fonctionnalités** : ce que tu veux construire ou faire pour le projet. Statut Idée, À faire, En cours ou Fait. « Réordonner » change leur ordre. Touche une fonctionnalité pour ajouter des notes ou la supprimer.
+- **En faire une tâche** : crée la tâche de cette semaine dans le projet, et la fonctionnalité passe En cours. Cocher la tâche passe la fonctionnalité à Fait.
+- **Tâches du projet** : ajoute-les depuis la page du projet (ce soir, cette semaine ou plus tard) et coche-les là. « Modifier dans Tâches » ouvre la page Tâches filtrée sur ce projet.
+- **Notes** : un bloc-notes libre par projet, enregistré tout seul pendant que tu écris.
+- **Supprimer un projet** : bouton « Modifier » › « Supprimer le projet ». Ses fonctionnalités et ses notes sont effacées ; ses tâches restent, sans projet.
+- **Tes anciens projets** : Educari, SaaS, Microdash et Perso sont devenus de vrais projets, avec toutes leurs tâches.
 
 ## Agenda
 
@@ -67,7 +83,7 @@ Tes mails Gmail non lus des 14 derniers jours, triés.
 Tu parles à Claude et il lit ou change ton Microdash pour toi.
 
 - **Ajouter** : copie l'adresse dans Compte › carte « Claude », puis dans Claude : Paramètres › Connecteurs › Ajouter un connecteur personnalisé.
-- **Outils** : `ce_soir`, `lister_taches`, `ajouter_tache`, `modifier_tache`, `terminer_tache`, `supprimer_tache`, `bilan_taches` (bilan des semaines), `agenda`, `ajouter_rendez_vous`, `supprimer_rendez_vous`, `marquer_echeance`, `resume_finances`, `lire_veille`, `lire_mails_non_lus`, `marquer_mails_lus`, `lire_guide` (ce guide).
+- **Outils** : `ce_soir`, `lister_projets`, `ajouter_projet`, `ordonner_projets` (classer par priorité), `ajouter_fonctionnalite`, `modifier_fonctionnalite`, `lister_taches`, `ajouter_tache`, `modifier_tache`, `terminer_tache`, `supprimer_tache`, `bilan_taches` (bilan des semaines), `agenda`, `ajouter_rendez_vous`, `supprimer_rendez_vous`, `marquer_echeance`, `resume_finances`, `lire_veille`, `lire_mails_non_lus`, `marquer_mails_lus`, `lire_guide` (ce guide).
 - **Exemples** : la page Plus › Commandes Claude donne des phrases à dire.
 - **Couper** : Compte › carte « Claude » › « Couper l'accès de Claude ».
 
